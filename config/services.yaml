@@ -21,6 +21,7 @@ parameters:
     health_check_bundle_enable_status_version_inspector: true
     health_check_bundle_status_version: '%env(VERSION)%'
     health_check_bundle_status_path: '/'
+    health_check_bundle_identifier: 'worker-manager'
     message_delays:
         App\Message\GetMachine: '%get_machine_dispatch_delay%'
     notify_secret: '%env(NOTIFY_SECRET)%'

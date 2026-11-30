@@ -16,10 +16,13 @@ abstract class AbstractHealthCheckTestCase extends AbstractApplicationTestCase
         self::assertSame('application/json', $response->getHeaderLine('content-type'));
         self::assertJsonStringEqualsJsonString(
             (string) json_encode([
-                'database_connection' => true,
-                'database_entities' => true,
-                'message_queue' => true,
-                'machine_provider_digital_ocean' => true,
+                'identifier' => 'worker-manager',
+                'status' => [
+                    'database_connection' => true,
+                    'database_entities' => true,
+                    'message_queue' => true,
+                    'machine_provider_digital_ocean' => true,
+                ],
             ]),
             $response->getBody()->getContents()
         );
