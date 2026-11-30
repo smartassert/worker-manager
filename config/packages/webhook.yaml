@@ -1,0 +1,4 @@
+framework:
+  webhook:
+    no_private_network:
+        enabled: false
