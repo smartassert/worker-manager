@@ -14,6 +14,7 @@ use App\Message\DeleteMachine;
 use App\ReadinessAssessor\DeleteMachineReadinessAssessor;
 use App\Repository\MachineRepository;
 use App\Services\MachineManager\MachineManager;
+use App\Services\MachineModelFactory;
 use App\Services\UnhandleableMessageHandler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -29,6 +30,7 @@ class DeleteMachineHandler
         private readonly MachineRepository $machineRepository,
         private EventDispatcherInterface $eventDispatcher,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     /**
@@ -50,7 +52,10 @@ class DeleteMachineHandler
             return;
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::DELETE_REQUESTED);
+        $machine->setState(MachineState::DELETE_REQUESTED);
+        $machineModel = $this->machineModelFactory->createFromEntity($machine);
+
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
 
         try {
             $this->machineManager->remove($machineId);

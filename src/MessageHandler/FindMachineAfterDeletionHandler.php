@@ -16,6 +16,7 @@ use App\Model\DigitalOcean\RemoteMachine;
 use App\ReadinessAssessor\FindMachineAfterDeletionReadinessAssessor;
 use App\Repository\MachineRepository;
 use App\Services\MachineManager\MachineManager;
+use App\Services\MachineModelFactory;
 use App\Services\UnhandleableMessageHandler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -31,6 +32,7 @@ final readonly class FindMachineAfterDeletionHandler
         private MachineRepository $machineRepository,
         private EventDispatcherInterface $eventDispatcher,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     /**
@@ -50,7 +52,10 @@ final readonly class FindMachineAfterDeletionHandler
             return;
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::FIND_FINDING);
+        $machine->setState(MachineState::FIND_FINDING);
+        $currentMachineModel = $this->machineModelFactory->createFromEntity($machine);
+
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($currentMachineModel);
 
         try {
             $remoteMachine = $this->machineManager->find($message->getMachineId());

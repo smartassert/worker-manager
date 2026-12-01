@@ -19,11 +19,9 @@ use App\Exception\Stack;
 use App\Message\CreateMachine;
 use App\MessageHandler\CreateMachineHandler;
 use App\Model\DigitalOcean\RemoteMachine;
+use App\Model\Machine as MachineModel;
 use App\Repository\MachineRepository;
-use App\Services\MachineManager\DigitalOcean\Entity\Droplet;
 use App\Services\MachineManager\DigitalOcean\Entity\Error;
-use App\Services\MachineManager\DigitalOcean\Entity\Network;
-use App\Services\MachineManager\DigitalOcean\Entity\NetworkCollection;
 use App\Services\MachineManager\DigitalOcean\Exception\ApiLimitExceededException as DOApiLimitExceededException;
 use App\Services\MachineManager\DigitalOcean\Exception\AuthenticationException as DOAuthenticationException;
 use App\Services\MachineManager\DigitalOcean\Exception\ErrorException;
@@ -139,28 +137,16 @@ class CreateMachineHandlerTest extends AbstractBaseFunctionalTestCase
         $machineCreatedEvents = $eventRecorder->all(MachineCreatedEvent::class);
         $machineCreatedEvent = $machineCreatedEvents[0];
 
+        $machineModel = new MachineModel(
+            $this->machine->getId(),
+            MachineState::UP_STARTED,
+            $ipAddresses,
+            MachineProvider::DIGITALOCEAN,
+            null,
+        );
+
         self::assertEquals(
-            new MachineCreatedEvent(
-                $this->machine->getId(),
-                new RemoteMachine(
-                    new Droplet(
-                        $remoteMachineId,
-                        $remoteMachineStatus,
-                        new NetworkCollection([
-                            new Network(
-                                $ipAddresses[0],
-                                true,
-                                4,
-                            ),
-                            new Network(
-                                $ipAddresses[1],
-                                true,
-                                4,
-                            ),
-                        ]),
-                    )
-                ),
-            ),
+            new MachineCreatedEvent($machineModel),
             $machineCreatedEvent,
         );
 

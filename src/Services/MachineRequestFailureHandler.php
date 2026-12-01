@@ -22,6 +22,7 @@ readonly class MachineRequestFailureHandler implements ExceptionHandlerInterface
         private LoggerInterface $messengerAuditLogger,
         private MachineRepository $machineRepository,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     public function handle(Envelope $envelope, \Throwable $throwable): void
@@ -60,7 +61,10 @@ readonly class MachineRequestFailureHandler implements ExceptionHandlerInterface
             $throwable = $throwable->getExceptionStack()->first();
         }
 
+        $machine->setState($message->getFailureState());
+        $machineModel = $this->machineModelFactory->createFromEntity($machine);
+
         $this->actionFailureFactory->create($machine, $message->getAction(), $throwable);
-        $this->machineStateChangedEventDispatcher->dispatch($machine, $message->getFailureState());
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
     }
 }

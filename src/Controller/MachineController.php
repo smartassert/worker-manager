@@ -35,22 +35,24 @@ readonly class MachineController
         FindMachineForCreationDispatcherInterface $messageDispatcher,
     ): JsonResponse {
         $machine = $this->machineRepository->find($request->id);
+
         if ($machine instanceof Machine) {
             if (!$machine->getState()->isResettable()) {
                 return BadMachineCreateRequestResponse::createIdTakenResponse();
             }
         } else {
             $machine = new Machine($request->id, $request->notifyUrl);
-            $this->machineRepository->add($machine);
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::CREATE_RECEIVED);
+        $machine->setState(MachineState::CREATE_RECEIVED);
+        $this->machineRepository->add($machine);
+
+        $machineModel = $this->machineModelFactory->createFromEntity($machine);
+
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
         $messageDispatcher->dispatchForMachine($machine);
 
-        return new JsonResponse(
-            $this->machineModelFactory->createFromEntity($machine),
-            202,
-        );
+        return new JsonResponse($machineModel, 202);
     }
 
     /**
@@ -63,17 +65,27 @@ readonly class MachineController
         ActionFailureRepository $actionFailureRepository,
     ): JsonResponse {
         $machine = $this->machineRepository->find($request->id);
+
         if (!$machine instanceof Machine) {
             $machine = new Machine($request->id, $request->notifyUrl);
+            $machine->setState(MachineState::FIND_RECEIVED);
             $this->machineRepository->add($machine);
 
-            $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::FIND_RECEIVED);
+            $machineModel = $this->machineModelFactory->createFromEntity(
+                $machine,
+                $actionFailureRepository->find($request->id),
+            );
+
+            $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
             $messageDispatcher->dispatchForMachine($machine);
         }
 
-        return new JsonResponse(
-            $this->machineModelFactory->createFromEntity($machine, $actionFailureRepository->find($request->id)),
+        $machineModel = $this->machineModelFactory->createFromEntity(
+            $machine,
+            $actionFailureRepository->find($request->id),
         );
+
+        return new JsonResponse($machineModel);
     }
 
     /**
@@ -85,17 +97,19 @@ readonly class MachineController
         DeleteMachineDispatcherInterface $messageDispatcher,
     ): JsonResponse {
         $machine = $this->machineRepository->find($request->id);
+
         if (!$machine instanceof Machine) {
             $machine = new Machine($request->id, $request->notifyUrl);
-            $this->machineRepository->add($machine);
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::DELETE_RECEIVED);
+        $machine->setState(MachineState::DELETE_RECEIVED);
+        $this->machineRepository->add($machine);
+
+        $machineModel = $this->machineModelFactory->createFromEntity($machine);
+
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
         $messageDispatcher->dispatchForMachine($machine);
 
-        return new JsonResponse(
-            $this->machineModelFactory->createFromEntity($machine),
-            202,
-        );
+        return new JsonResponse($machineModel, 202);
     }
 }
