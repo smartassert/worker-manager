@@ -55,9 +55,10 @@ final readonly class GetMachineHandler
             throw new UnrecoverableMessageHandlingException($e->getMessage(), $e->getCode(), $e);
         }
 
-        $machineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+        $currentMachineModel = $this->machineModelFactory->createFromEntity($machine);
+        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, $remoteMachine->getState());
-        $this->eventDispatcher->dispatch(new MachineRetrievedEvent($machineModel));
+        $this->machineStateChangedEventDispatcher->dispatch($currentMachineModel, $newMachineModel);
+        $this->eventDispatcher->dispatch(new MachineRetrievedEvent($newMachineModel));
     }
 }

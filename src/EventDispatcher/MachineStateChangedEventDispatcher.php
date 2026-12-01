@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\EventDispatcher;
 
-use App\Entity\Machine;
-use App\Enum\MachineState;
 use App\Event\MachineStateChangedEvent;
+use App\Model\Machine;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 final readonly class MachineStateChangedEventDispatcher
@@ -15,10 +14,15 @@ final readonly class MachineStateChangedEventDispatcher
         private EventDispatcherInterface $eventDispatcher
     ) {}
 
-    public function dispatch(Machine $machine, ?MachineState $newState): void
+    public function dispatchForKnownStateChange(Machine $new): void
     {
-        if (null !== $newState && $machine->getState() !== $newState) {
-            $this->eventDispatcher->dispatch(new MachineStateChangedEvent($machine->getId(), $newState));
+        $this->eventDispatcher->dispatch(new MachineStateChangedEvent($new));
+    }
+
+    public function dispatch(Machine $current, Machine $new): void
+    {
+        if ($current->getState() !== $new->getState() || $current->getIpAddresses() !== $new->getIpAddresses()) {
+            $this->eventDispatcher->dispatch(new MachineStateChangedEvent($new));
         }
     }
 }

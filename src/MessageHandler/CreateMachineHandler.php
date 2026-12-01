@@ -50,7 +50,11 @@ readonly class CreateMachineHandler
             return;
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machineEntity, MachineState::CREATE_REQUESTED);
+        $machineEntity->setState(MachineState::CREATE_REQUESTED);
+
+        $currentMachineModel = $this->machineModelFactory->createFromEntity($machineEntity);
+
+        $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($currentMachineModel);
 
         try {
             $remoteMachine = $this->machineManager->create($machineEntity);
@@ -58,9 +62,9 @@ readonly class CreateMachineHandler
             throw new UnrecoverableMessageHandlingException($e->getMessage(), $e->getCode(), $e);
         }
 
-        $machineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
 
-        $this->machineStateChangedEventDispatcher->dispatch($machineEntity, $remoteMachine->getState());
-        $this->eventDispatcher->dispatch(new MachineCreatedEvent($machineModel));
+        $this->machineStateChangedEventDispatcher->dispatch($currentMachineModel, $newMachineModel);
+        $this->eventDispatcher->dispatch(new MachineCreatedEvent($newMachineModel));
     }
 }

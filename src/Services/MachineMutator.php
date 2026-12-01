@@ -88,7 +88,7 @@ readonly class MachineMutator implements EventSubscriberInterface
 
     public function setStateForMachineStateChangedEvent(MachineStateChangedEvent $event): void
     {
-        $this->setState($event, $event->getNewState());
+        $this->setState($event, $event->machine->getState());
     }
 
     private function setState(MachineEventInterface $event, MachineState $newState): void

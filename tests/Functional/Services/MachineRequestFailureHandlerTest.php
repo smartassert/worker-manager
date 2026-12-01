@@ -24,6 +24,7 @@ use App\Repository\MachineRepository;
 use App\Services\Entity\Factory\ActionFailureFactory;
 use App\Services\MachineManager\DigitalOcean\Entity\Error;
 use App\Services\MachineManager\DigitalOcean\Exception\ApiLimitExceededException as DOApiLimitExceededException;
+use App\Services\MachineModelFactory;
 use App\Services\MachineRequestFailureHandler;
 use App\Services\MessageHandlerExceptionStackFactory;
 use App\Tests\AbstractBaseFunctionalTestCase;
@@ -216,12 +217,16 @@ class MachineRequestFailureHandlerTest extends AbstractBaseFunctionalTestCase
         $eventDispatcher = self::getContainer()->get(MachineStateChangedEventDispatcher::class);
         \assert($eventDispatcher instanceof MachineStateChangedEventDispatcher);
 
+        $machineModelFactory = self::getContainer()->get(MachineModelFactory::class);
+        \assert($machineModelFactory instanceof MachineModelFactory);
+
         $handler = new MachineRequestFailureHandler(
             $actionFailureFactory,
             $exceptionStackFactory,
             $messengerAuditLogger,
             $machineRepository,
             $eventDispatcher,
+            $machineModelFactory,
         );
 
         $envelope = new Envelope($message);

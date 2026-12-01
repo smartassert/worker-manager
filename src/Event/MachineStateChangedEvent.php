@@ -4,22 +4,13 @@ declare(strict_types=1);
 
 namespace App\Event;
 
-use App\Enum\MachineState;
+use App\Model\Machine;
 
 class MachineStateChangedEvent extends AbstractMachineEvent implements MachineEventInterface
 {
-    /**
-     * @param non-empty-string $machineId
-     */
     public function __construct(
-        string $machineId,
-        private readonly MachineState $newState,
+        public readonly Machine $machine,
     ) {
-        parent::__construct($machineId);
-    }
-
-    public function getNewState(): MachineState
-    {
-        return $this->newState;
+        parent::__construct($machine->getId());
     }
 }
