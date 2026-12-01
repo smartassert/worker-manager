@@ -26,18 +26,12 @@ class RemoteMachine implements RemoteMachineInterface
         return $this->droplet->id;
     }
 
-    /**
-     * @return string[]
-     */
     public function getIpAddresses(): array
     {
         return $this->droplet->networks->getPublicIpv4Addresses();
     }
 
-    /**
-     * @return null|MachineState::UP_ACTIVE|MachineState::UP_STARTED
-     */
-    public function getState(): ?MachineState
+    public function getState(): MachineState
     {
         if (self::STATE_NEW === $this->droplet->status) {
             return MachineState::UP_STARTED;
@@ -47,6 +41,6 @@ class RemoteMachine implements RemoteMachineInterface
             return MachineState::UP_ACTIVE;
         }
 
-        return null;
+        return MachineState::UNKNOWN;
     }
 }
