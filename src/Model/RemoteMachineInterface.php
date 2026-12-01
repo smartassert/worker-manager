@@ -17,7 +17,7 @@ interface RemoteMachineInterface
     public function getIpAddresses(): array;
 
     /**
-     * @return null|MachineState::UP_ACTIVE|MachineState::UP_STARTED
+     * @return MachineState::UNKNOWN|MachineState::UP_ACTIVE|MachineState::UP_STARTED
      */
-    public function getState(): ?MachineState;
+    public function getState(): MachineState;
 }
