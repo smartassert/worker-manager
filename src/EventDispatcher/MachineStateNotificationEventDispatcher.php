@@ -6,9 +6,9 @@ namespace App\EventDispatcher;
 
 use App\Event\MachineStateChangedEvent;
 use App\Event\MachineStateNotificationEvent;
-use App\Model\Machine as MachineModel;
 use App\Repository\ActionFailureRepository;
 use App\Repository\MachineRepository;
+use App\Services\MachineModelFactory;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -18,6 +18,7 @@ final readonly class MachineStateNotificationEventDispatcher implements EventSub
         private EventDispatcherInterface $eventDispatcher,
         private MachineRepository $machineRepository,
         private ActionFailureRepository $actionFailureRepository,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     /**
@@ -44,9 +45,9 @@ final readonly class MachineStateNotificationEventDispatcher implements EventSub
             return;
         }
 
-        $machineModel = new MachineModel(
+        $machineModel = $this->machineModelFactory->createFromEntity(
             $machine,
-            $this->actionFailureRepository->find($event->getMachineId())
+            $this->actionFailureRepository->find($event->getMachineId()),
         );
 
         $notificationEvent = new MachineStateNotificationEvent($machine->getId(), $machineModel, $notifyUrl);

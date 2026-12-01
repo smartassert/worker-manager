@@ -8,11 +8,11 @@ use App\EventDispatcher\MachineStateChangedEventDispatcher;
 use App\MessageDispatcher\DeleteMachineDispatcherInterface;
 use App\MessageDispatcher\FindMachineForCreationDispatcherInterface;
 use App\MessageDispatcher\FindMachineForRetrievalDispatcherInterface;
-use App\Model\Machine as MachineModel;
 use App\Repository\ActionFailureRepository;
 use App\Repository\MachineRepository;
 use App\Request\MachineRequest;
 use App\Response\BadMachineCreateRequestResponse;
+use App\Services\MachineModelFactory;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,6 +23,7 @@ readonly class MachineController
     public function __construct(
         private MachineRepository $machineRepository,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     /**
@@ -46,7 +47,10 @@ readonly class MachineController
         $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::CREATE_RECEIVED);
         $messageDispatcher->dispatchForMachine($machine);
 
-        return new JsonResponse(new MachineModel($machine), 202);
+        return new JsonResponse(
+            $this->machineModelFactory->createFromEntity($machine),
+            202,
+        );
     }
 
     /**
@@ -67,7 +71,9 @@ readonly class MachineController
             $messageDispatcher->dispatchForMachine($machine);
         }
 
-        return new JsonResponse(new MachineModel($machine, $actionFailureRepository->find($request->id)));
+        return new JsonResponse(
+            $this->machineModelFactory->createFromEntity($machine, $actionFailureRepository->find($request->id)),
+        );
     }
 
     /**
@@ -87,6 +93,9 @@ readonly class MachineController
         $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::DELETE_RECEIVED);
         $messageDispatcher->dispatchForMachine($machine);
 
-        return new JsonResponse(new MachineModel($machine), 202);
+        return new JsonResponse(
+            $this->machineModelFactory->createFromEntity($machine),
+            202,
+        );
     }
 }
