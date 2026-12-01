@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 use App\Entity\ActionFailure;
+use App\Enum\MachineProvider;
 use App\Enum\MachineState;
 use App\Enum\MachineStateCategory;
 
@@ -18,8 +19,35 @@ readonly class Machine implements SerializableMachineInterface
         private string $id,
         private MachineState $state,
         private array $ipAddresses,
+        private ?MachineProvider $provider,
         private ?ActionFailure $actionFailure = null
     ) {}
+
+    /**
+     * @return non-empty-string
+     */
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function getState(): MachineState
+    {
+        return $this->state;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getIpAddresses(): array
+    {
+        return $this->ipAddresses;
+    }
+
+    public function getProvider(): ?MachineProvider
+    {
+        return $this->provider;
+    }
 
     public function jsonSerialize(): array
     {

@@ -17,6 +17,7 @@ class MachineModelFactory
             $entity->getId(),
             $entity->getState(),
             $entity->getIpAddresses(),
+            $entity->getProvider(),
             $actionFailure,
         );
     }
@@ -32,6 +33,7 @@ class MachineModelFactory
             $machineId,
             $remoteMachine->getState(),
             $remoteMachine->getIpAddresses(),
+            $remoteMachine->getProvider(),
         );
     }
 }
