@@ -56,7 +56,10 @@ final readonly class GetMachineHandler
         }
 
         $currentMachineModel = $this->machineModelFactory->createFromEntity($machine);
-        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine(
+            $message->getMachineId(),
+            $remoteMachine,
+        );
 
         $this->machineStateChangedEventDispatcher->dispatch($currentMachineModel, $newMachineModel);
         $this->eventDispatcher->dispatch(new MachineRetrievedEvent($newMachineModel));

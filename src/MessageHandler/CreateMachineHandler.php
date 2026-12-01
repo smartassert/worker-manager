@@ -62,7 +62,10 @@ readonly class CreateMachineHandler
             throw new UnrecoverableMessageHandlingException($e->getMessage(), $e->getCode(), $e);
         }
 
-        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine(
+            $message->getMachineId(),
+            $remoteMachine,
+        );
 
         $this->machineStateChangedEventDispatcher->dispatch($currentMachineModel, $newMachineModel);
         $this->eventDispatcher->dispatch(new MachineCreatedEvent($newMachineModel));

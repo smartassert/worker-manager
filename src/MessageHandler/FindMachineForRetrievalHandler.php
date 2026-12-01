@@ -66,7 +66,10 @@ final readonly class FindMachineForRetrievalHandler
             return;
         }
 
-        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+        $newMachineModel = $this->machineModelFactory->createFromRemoteMachine(
+            $message->getMachineId(),
+            $remoteMachine,
+        );
 
         $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($newMachineModel);
         $this->eventDispatcher->dispatch(new MachineRetrievedEvent($newMachineModel));

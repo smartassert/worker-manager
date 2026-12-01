@@ -35,15 +35,17 @@ readonly class MachineController
         FindMachineForCreationDispatcherInterface $messageDispatcher,
     ): JsonResponse {
         $machine = $this->machineRepository->find($request->id);
+
         if ($machine instanceof Machine) {
             if (!$machine->getState()->isResettable()) {
                 return BadMachineCreateRequestResponse::createIdTakenResponse();
             }
         } else {
             $machine = new Machine($request->id, $request->notifyUrl);
-            $machine->setState(MachineState::CREATE_RECEIVED);
-            $this->machineRepository->add($machine);
         }
+
+        $machine->setState(MachineState::CREATE_RECEIVED);
+        $this->machineRepository->add($machine);
 
         $machineModel = $this->machineModelFactory->createFromEntity($machine);
 
@@ -98,9 +100,10 @@ readonly class MachineController
 
         if (!$machine instanceof Machine) {
             $machine = new Machine($request->id, $request->notifyUrl);
-            $machine->setState(MachineState::DELETE_RECEIVED);
-            $this->machineRepository->add($machine);
         }
+
+        $machine->setState(MachineState::DELETE_RECEIVED);
+        $this->machineRepository->add($machine);
 
         $machineModel = $this->machineModelFactory->createFromEntity($machine);
 
