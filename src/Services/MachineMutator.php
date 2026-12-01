@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enum\MachineProvider;
 use App\Enum\MachineState;
 use App\Enum\MachineStateCategory;
 use App\Event\CreateMachineEvent;
@@ -11,8 +12,7 @@ use App\Event\MachineEventInterface;
 use App\Event\MachineRetrievedEvent;
 use App\Event\MachineStateChangedEvent;
 use App\Event\MachineTerminatedEvent;
-use App\Event\RemoteMachineEventInterface;
-use App\Model\RemoteMachineInterface;
+use App\Model\Machine;
 use App\Repository\MachineRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -49,21 +49,26 @@ readonly class MachineMutator implements EventSubscriberInterface
         ];
     }
 
-    public function updateFromRemoteMachine(string $machineId, RemoteMachineInterface $remoteMachine): void
+    public function updateFromRemoteMachine(Machine $machine): void
     {
-        $machine = $this->machineRepository->find($machineId);
-        if (null === $machine) {
+        $entity = $this->machineRepository->find($machine->getId());
+        if (null === $entity) {
             return;
         }
 
-        $machine->setIpAddresses($remoteMachine->getIpAddresses());
-        $machine->setProvider($remoteMachine->getProvider());
-        $this->machineRepository->add($machine);
+        $entity->setIpAddresses($machine->getIpAddresses());
+
+        $provider = $machine->getProvider();
+        if ($provider instanceof MachineProvider) {
+            $entity->setProvider($provider);
+        }
+
+        $this->machineRepository->add($entity);
     }
 
-    public function updateFromRemoteMachineEvent(RemoteMachineEventInterface $event): void
+    public function updateFromRemoteMachineEvent(MachineCreatedEvent|MachineRetrievedEvent $event): void
     {
-        $this->updateFromRemoteMachine($event->getMachineId(), $event->getRemoteMachine());
+        $this->updateFromRemoteMachine($event->machine);
     }
 
     public function setStateForCreateMachineEvent(CreateMachineEvent $event): void

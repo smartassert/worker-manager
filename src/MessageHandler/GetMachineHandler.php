@@ -13,6 +13,7 @@ use App\Message\GetMachine;
 use App\ReadinessAssessor\ReadinessAssessorInterface;
 use App\Repository\MachineRepository;
 use App\Services\MachineManager\MachineManager;
+use App\Services\MachineModelFactory;
 use App\Services\UnhandleableMessageHandler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -28,6 +29,7 @@ final readonly class GetMachineHandler
         private MachineRepository $machineRepository,
         private EventDispatcherInterface $eventDispatcher,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory
     ) {}
 
     /**
@@ -53,7 +55,9 @@ final readonly class GetMachineHandler
             throw new UnrecoverableMessageHandlingException($e->getMessage(), $e->getCode(), $e);
         }
 
+        $machineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+
         $this->machineStateChangedEventDispatcher->dispatch($machine, $remoteMachine->getState());
-        $this->eventDispatcher->dispatch(new MachineRetrievedEvent($machine->getId(), $remoteMachine));
+        $this->eventDispatcher->dispatch(new MachineRetrievedEvent($machineModel));
     }
 }

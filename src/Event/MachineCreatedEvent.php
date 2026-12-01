@@ -4,22 +4,17 @@ declare(strict_types=1);
 
 namespace App\Event;
 
-use App\Model\RemoteMachineInterface;
+use App\Model\Machine;
+use Symfony\Contracts\EventDispatcher\Event;
 
-class MachineCreatedEvent extends AbstractMachineEvent implements RemoteMachineEventInterface
+class MachineCreatedEvent extends Event implements MachineEventInterface
 {
-    /**
-     * @param non-empty-string $machineId
-     */
     public function __construct(
-        string $machineId,
-        private readonly RemoteMachineInterface $remoteMachine,
-    ) {
-        parent::__construct($machineId);
-    }
+        public readonly Machine $machine,
+    ) {}
 
-    public function getRemoteMachine(): RemoteMachineInterface
+    public function getMachineId(): string
     {
-        return $this->remoteMachine;
+        return $this->machine->getId();
     }
 }

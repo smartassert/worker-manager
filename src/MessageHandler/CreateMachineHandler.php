@@ -14,6 +14,7 @@ use App\Message\CreateMachine;
 use App\ReadinessAssessor\CreateMachineReadinessAssessor;
 use App\Repository\MachineRepository;
 use App\Services\MachineManager\MachineManager;
+use App\Services\MachineModelFactory;
 use App\Services\UnhandleableMessageHandler;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -29,6 +30,7 @@ readonly class CreateMachineHandler
         private MachineRepository $machineRepository,
         private EventDispatcherInterface $eventDispatcher,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
+        private MachineModelFactory $machineModelFactory,
     ) {}
 
     /**
@@ -43,20 +45,22 @@ readonly class CreateMachineHandler
             return;
         }
 
-        $machine = $this->machineRepository->find($message->getMachineId());
-        if (!$machine instanceof Machine) {
+        $machineEntity = $this->machineRepository->find($message->getMachineId());
+        if (!$machineEntity instanceof Machine) {
             return;
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, MachineState::CREATE_REQUESTED);
+        $this->machineStateChangedEventDispatcher->dispatch($machineEntity, MachineState::CREATE_REQUESTED);
 
         try {
-            $remoteMachine = $this->machineManager->create($machine);
+            $remoteMachine = $this->machineManager->create($machineEntity);
         } catch (UnrecoverableExceptionInterface $e) {
             throw new UnrecoverableMessageHandlingException($e->getMessage(), $e->getCode(), $e);
         }
 
-        $this->machineStateChangedEventDispatcher->dispatch($machine, $remoteMachine->getState());
-        $this->eventDispatcher->dispatch(new MachineCreatedEvent($machine->getId(), $remoteMachine));
+        $machineModel = $this->machineModelFactory->createFromRemoteMachine($message->getMachineId(), $remoteMachine);
+
+        $this->machineStateChangedEventDispatcher->dispatch($machineEntity, $remoteMachine->getState());
+        $this->eventDispatcher->dispatch(new MachineCreatedEvent($machineModel));
     }
 }
