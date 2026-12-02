@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
+use App\Entity\ActionFailure;
 use App\Entity\Machine;
 use App\Enum\MessageHandlingReadiness;
 use App\Event\MachineRetrievedEvent;
@@ -11,6 +12,7 @@ use App\EventDispatcher\MachineStateChangedEventDispatcher;
 use App\Exception\UnrecoverableExceptionInterface;
 use App\Message\GetMachine;
 use App\ReadinessAssessor\ReadinessAssessorInterface;
+use App\Repository\ActionFailureRepository;
 use App\Repository\MachineRepository;
 use App\Services\MachineManager\MachineManager;
 use App\Services\MachineModelFactory;
@@ -29,7 +31,8 @@ final readonly class GetMachineHandler
         private MachineRepository $machineRepository,
         private EventDispatcherInterface $eventDispatcher,
         private MachineStateChangedEventDispatcher $machineStateChangedEventDispatcher,
-        private MachineModelFactory $machineModelFactory
+        private MachineModelFactory $machineModelFactory,
+        private ActionFailureRepository $actionFailureRepository,
     ) {}
 
     /**
@@ -60,6 +63,11 @@ final readonly class GetMachineHandler
             $message->getMachineId(),
             $remoteMachine,
         );
+
+        $actionFailure = $this->actionFailureRepository->find($message->getMachineId());
+        if ($actionFailure instanceof ActionFailure) {
+            $newMachineModel = $newMachineModel->withActionFailure($actionFailure);
+        }
 
         $this->machineStateChangedEventDispatcher->dispatch($currentMachineModel, $newMachineModel);
         $this->eventDispatcher->dispatch(new MachineRetrievedEvent($newMachineModel));
