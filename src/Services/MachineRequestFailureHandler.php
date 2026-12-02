@@ -64,7 +64,9 @@ readonly class MachineRequestFailureHandler implements ExceptionHandlerInterface
         $machine->setState($message->getFailureState());
         $machineModel = $this->machineModelFactory->createFromEntity($machine);
 
-        $this->actionFailureFactory->create($machine, $message->getAction(), $throwable);
+        $actionFailure = $this->actionFailureFactory->create($machine, $message->getAction(), $throwable);
+        $machineModel = $machineModel->withActionFailure($actionFailure);
+
         $this->machineStateChangedEventDispatcher->dispatchForKnownStateChange($machineModel);
     }
 }

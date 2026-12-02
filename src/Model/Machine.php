@@ -20,7 +20,7 @@ readonly class Machine implements SerializableMachineInterface
         private MachineState $state,
         private array $ipAddresses,
         private ?MachineProvider $provider,
-        private ?ActionFailure $actionFailure = null
+        private ?ActionFailure $actionFailure = null,
     ) {}
 
     /**
@@ -47,6 +47,17 @@ readonly class Machine implements SerializableMachineInterface
     public function getProvider(): ?MachineProvider
     {
         return $this->provider;
+    }
+
+    public function withActionFailure(ActionFailure $actionFailure): self
+    {
+        return new Machine(
+            $this->getId(),
+            $this->getState(),
+            $this->getIpAddresses(),
+            $this->getProvider(),
+            $actionFailure,
+        );
     }
 
     public function jsonSerialize(): array

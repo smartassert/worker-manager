@@ -9,17 +9,20 @@ use App\Model\RemoteMachineInterface;
 
 class MachineModelFactory
 {
-    public function createFromEntity(
-        MachineEntity $entity,
-        ?ActionFailure $actionFailure = null
-    ): MachineModel {
-        return new MachineModel(
+    public function createFromEntity(MachineEntity $entity, ?ActionFailure $actionFailure = null): MachineModel
+    {
+        $machineModel = new MachineModel(
             $entity->getId(),
             $entity->getState(),
             $entity->getIpAddresses(),
             $entity->getProvider(),
-            $actionFailure,
         );
+
+        if ($actionFailure instanceof ActionFailure) {
+            $machineModel = $machineModel->withActionFailure($actionFailure);
+        }
+
+        return $machineModel;
     }
 
     /**
